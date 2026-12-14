@@ -109,8 +109,8 @@ const server = createServer(async (req, res) => {
 
 server.listen(PORT, () => {
   console.log(`스캠퍼 랩: http://localhost:${PORT}`);
-  if (!process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN) {
-    console.log("ANTHROPIC_API_KEY가 없어 코치가 답하지 못합니다. .env.example을 참고하세요.");
+  if (!process.env.UPSTAGE_API_KEY) {
+    console.log("UPSTAGE_API_KEY가 없어 코치가 답하지 못합니다. .env.example을 참고하세요.");
   }
   if (!process.env.CLASS_CODE) {
     console.log("CLASS_CODE가 없어 주소를 아는 누구나 쓸 수 있습니다.");

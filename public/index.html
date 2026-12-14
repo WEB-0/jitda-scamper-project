@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>짓다 스캠퍼 작업실</title>
+<meta name="description" content="스캠퍼 코치와 이야기하며 내 아이디어를 한 단계씩 고쳐 쓰는 작업실">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&amp;family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-view="start" data-pane="talk">
+
+<header class="bar">
+  <div class="bar__brand">
+    <span class="bar__mark">짓다</span>
+    <span class="bar__title">스캠퍼 작업실</span>
+  </div>
+  <div class="bar__actions" id="bar-actions" hidden>
+    <button type="button" id="btn-sheet" class="btn btn--line">기록지 만들기</button>
+    <button type="button" id="btn-reset" class="btn btn--quiet">새로 시작</button>
+    <span id="reset-confirm" class="bar__confirm" hidden>
+      <span>대화와 카드가 모두 지워져요.</span>
+      <button type="button" id="btn-reset-yes" class="btn btn--rev">지우고 새로 시작</button>
+      <button type="button" id="btn-reset-no" class="btn btn--quiet">취소</button>
+    </span>
+  </div>
+</header>
+
+<!-- 1. 시작: 아이디어 카드 쓰기 -->
+<main id="view-start" class="start">
+  <div class="start__inner">
+    <section class="start__intro">
+      <h1>스캠퍼로<br>아이디어 다듬기</h1>
+      <p class="start__lead">문제와 지금 아이디어를 적으면 코치 캠퍼가 질문을 던져요. 이야기하면서 아이디어 카드를 직접 고쳐 쓰고, 마지막에 기록지로 정리해요.</p>
+      <ol class="steps">
+        <li><span class="steps__n">1</span><span>문제와 아이디어 적기</span></li>
+        <li><span class="steps__n">2</span><span>캠퍼와 이야기하며 카드 고쳐 쓰기</span></li>
+        <li><span class="steps__n">3</span><span>기록지로 정리해서 내기</span></li>
+      </ol>
+      <p class="start__note">캠퍼는 AI 코치예요. 답을 대신 써 주지 않고 질문으로 도와요. 틀린 말을 할 수도 있으니 중요한 내용은 선생님께 확인하세요.</p>
+    </section>
+
+    <div class="start__side">
+      <div id="resume" class="resume" hidden>
+        <p class="label">하던 작업이 남아 있어요</p>
+        <p id="resume-text" class="resume__text"></p>
+        <div class="resume__go">
+          <button type="button" id="btn-resume" class="btn btn--ink">이어서 하기</button>
+          <button type="button" id="btn-discard" class="btn btn--quiet">지우고 새로 쓰기</button>
+        </div>
+      </div>
+
+      <form id="start-form" class="sheet start__form" novalidate>
+        <div class="sheet__head">
+          <h2>아이디어 카드</h2>
+          <span class="rev">REV 00</span>
+        </div>
+
+        <div class="field" id="field-code" hidden>
+          <label for="in-code">수업 코드</label>
+          <input id="in-code" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <p class="field__hint">선생님이 알려 준 코드를 적어요.</p>
+        </div>
+
+        <div class="field">
+          <label for="in-name">이름 또는 모둠 <span class="opt">안 써도 돼요</span></label>
+          <input id="in-name" type="text" maxlength="30" autocomplete="off">
+          <p class="field__hint">기록지에만 적혀요. 캠퍼에게는 보내지 않아요.</p>
+        </div>
+
+        <div class="field">
+          <label for="in-problem">해결하려는 문제</label>
+          <textarea id="in-problem" rows="2" maxlength="300" placeholder="예) 교실 우산꽂이가 좁아서 비 오는 날 우산이 뒤섞이고 바닥이 젖는다"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="in-idea">지금 내 아이디어</label>
+          <textarea id="in-idea" rows="3" maxlength="400" placeholder="예) 우산마다 번호표를 달고 칸이 나뉜 우산꽂이를 만든다"></textarea>
+          <p class="field__hint">완벽하지 않아도 괜찮아요. 지금 생각 그대로 적어요.</p>
+        </div>
+
+        <p id="start-error" class="form-error" role="alert" hidden></p>
+
+        <div class="start__go">
+          <button type="submit" class="btn btn--ink btn--big">작업실 들어가기</button>
+          <button type="button" id="btn-example" class="btn btn--quiet">예시로 채워 보기</button>
+        </div>
+        <p class="privacy">전화번호나 주소 같은 개인 정보는 적지 마세요.</p>
+      </form>
+    </div>
+  </div>
+</main>
+
+<!-- 2. 작업실: 아이디어 카드 + 대화 -->
+<main id="view-studio" class="studio" hidden>
+  <div class="tabs" role="tablist" aria-label="화면 고르기">
+    <button type="button" role="tab" id="tab-talk" aria-selected="true" aria-controls="panel-talk">대화</button>
+    <button type="button" role="tab" id="tab-card" aria-selected="false" aria-controls="panel-card">아이디어 카드 <span id="tab-rev" class="rev">REV 00</span></button>
+  </div>
+
+  <aside id="panel-card" class="card" aria-label="아이디어 카드">
+    <div class="sheet card__sheet">
+      <section class="card__sec">
+        <h2 class="label">해결하려는 문제</h2>
+        <p id="card-problem" class="card__problem"></p>
+      </section>
+
+      <section class="card__sec card__now">
+        <div class="card__nowhead">
+          <h2 class="label">지금 아이디어</h2>
+          <span id="card-rev" class="rev">REV 00</span>
+        </div>
+        <p id="card-idea" class="card__idea"></p>
+        <button type="button" id="btn-revise" class="btn btn--rev">아이디어 고치기</button>
+
+        <form id="revise-form" class="revise" hidden novalidate>
+          <label for="in-revise" class="label">고친 아이디어 <span id="revise-rev" class="rev">REV 01</span></label>
+          <textarea id="in-revise" rows="4" maxlength="400"></textarea>
+          <fieldset class="revise__lens">
+            <legend class="label">어떤 관점이 도움이 됐나요?</legend>
+            <div id="revise-lenses" class="lenspick"></div>
+          </fieldset>
+          <p id="revise-error" class="form-error" role="alert" hidden></p>
+          <div class="revise__go">
+            <button type="submit" id="btn-revise-save" class="btn btn--rev-fill">고친 아이디어 저장</button>
+            <button type="button" id="btn-revise-cancel" class="btn btn--quiet">취소</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card__sec card__log">
+        <h2 class="label">고친 기록</h2>
+        <ol id="card-history" class="history"></ol>
+      </section>
+
+      <dl class="titleblock">
+        <div class="titleblock__cell titleblock__cell--wide"><dt>과제</dt><dd>스캠퍼로 아이디어 다듬기</dd></div>
+        <div class="titleblock__cell"><dt>이름</dt><dd id="tb-name"></dd></div>
+        <div class="titleblock__cell"><dt>날짜</dt><dd id="tb-date"></dd></div>
+        <div class="titleblock__cell titleblock__cell--wide"><dt>쓴 관점</dt><dd id="tb-lenses" class="titleblock__lenses"></dd></div>
+      </dl>
+    </div>
+  </aside>
+
+  <section id="panel-talk" class="talk" aria-label="캠퍼와 대화">
+    <div id="log" class="log" role="log" aria-live="polite" tabindex="0"></div>
+
+    <div class="deck">
+      <div id="lens-card" class="lenscard" hidden></div>
+
+      <div class="rail">
+        <span class="label rail__label" id="rail-label">관점 카드</span>
+        <div id="rail" class="rail__tiles" role="group" aria-labelledby="rail-label"></div>
+      </div>
+
+      <form id="say-form" class="say">
+        <label for="in-say" class="sr">캠퍼에게 할 말</label>
+        <textarea id="in-say" rows="1" maxlength="400" placeholder="생각나는 대로 적어 보세요"></textarea>
+        <button type="submit" id="btn-say" class="btn btn--ink">보내기</button>
+      </form>
+
+      <div class="quick">
+        <button type="button" class="quick__btn" data-say="잘 모르겠어요. 힌트를 주세요.">힌트 주세요</button>
+        <button type="button" class="quick__btn" data-say="다른 관점으로 넘어가고 싶어요.">다른 관점으로</button>
+        <span id="say-count" class="quick__count" aria-live="polite"></span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 3. 기록지 -->
+<main id="view-sheet" class="record" hidden>
+  <div class="record__tools">
+    <button type="button" id="btn-back" class="btn btn--line">작업실로 돌아가기</button>
+    <label class="check" for="chk-log"><input type="checkbox" id="chk-log"> 대화 내용도 함께 넣기</label>
+    <span class="record__spacer"></span>
+    <span id="copy-done" class="record__done" role="status"></span>
+    <button type="button" id="btn-copy" class="btn btn--line">글로 복사</button>
+    <button type="button" id="btn-print" class="btn btn--ink">인쇄 · PDF로 저장</button>
+  </div>
+  <article id="record" class="sheet record__page"></article>
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

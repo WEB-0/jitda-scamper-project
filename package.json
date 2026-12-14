@@ -1,0 +1,17 @@
+{
+  "name": "jitda-scamper",
+  "version": "1.0.0",
+  "description": "문제해결활동 시간에 학생이 스캠퍼 코치와 대화하며 아이디어를 고쳐 쓰는 작업실",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0"
+  }
+}

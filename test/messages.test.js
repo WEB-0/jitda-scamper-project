@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildMessages, parseReply } from "../lib/messages.js";
 import { SYSTEM_PROMPT } from "../lib/prompt.js";
-import { LENSES } from "../public/scamper.js";
+import { LENSES } from "../scamper.js";
 
 test("첫 요청은 아이디어 카드 하나로 시작한다", () => {
   const messages = buildMessages({ problem: "우산이 뒤섞인다", idea: "칸을 나눈다", events: [] });

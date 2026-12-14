@@ -1,14 +1,16 @@
-// 한 파일로 도는 서버: public/ 의 화면을 내주고 /api/chat 으로 코치에게 묻는다.
+// 한 파일로 도는 서버: 화면 파일 네 개를 내주고 /api/chat 으로 코치에게 묻는다.
 // 학교 컴퓨터나 Render 같은 곳에서 `npm start`로 띄운다. Vercel에서는 api/ 폴더가 대신한다.
 
 import "./lib/env.js";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
-import { extname, join, normalize, sep } from "node:path";
+import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { getConfig, postChat } from "./lib/handler.js";
 
-const PUBLIC_DIR = join(fileURLToPath(new URL(".", import.meta.url)), "public");
+const ROOT_DIR = fileURLToPath(new URL(".", import.meta.url));
+// 화면 파일만 내준다. 서버 코드와 .env는 주소로 열리지 않는다.
+const SCREEN_FILES = new Set(["index.html", "styles.css", "app.js", "scamper.js"]);
 const PORT = Number(process.env.PORT) || 3000;
 const MAX_BODY = 200_000;
 
@@ -56,11 +58,12 @@ function readJson(req) {
 
 async function serveStatic(pathname, res) {
   const relative = pathname === "/" ? "index.html" : decodeURIComponent(pathname).replace(/^\/+/, "");
-  const file = normalize(join(PUBLIC_DIR, relative));
-  if (file !== PUBLIC_DIR && !file.startsWith(PUBLIC_DIR + sep)) {
-    res.writeHead(403).end();
+  if (!SCREEN_FILES.has(relative)) {
+    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("찾을 수 없는 주소입니다.");
     return;
   }
+  const file = join(ROOT_DIR, relative);
   try {
     const data = await readFile(file);
     res.writeHead(200, {
@@ -105,7 +108,7 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`짓다 스캠퍼 작업실: http://localhost:${PORT}`);
+  console.log(`스캠퍼 랩: http://localhost:${PORT}`);
   if (!process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN) {
     console.log("ANTHROPIC_API_KEY가 없어 코치가 답하지 못합니다. .env.example을 참고하세요.");
   }

@@ -1,4 +1,4 @@
-# 짓다 스캠퍼 작업실
+# 스캠퍼 랩
 
 문제해결활동 시간에 학생이 스캠퍼 코치 ‘캠퍼’와 이야기하면서 자기 아이디어를 한 단계씩 고쳐 쓰는 웹 앱입니다.
 
@@ -37,7 +37,9 @@
 2. **Environment Variables**에 아래 표의 값을 넣습니다. `ANTHROPIC_API_KEY`와 `CLASS_CODE`는 꼭 넣으세요.
 3. **Deploy**를 누르면 주소가 나옵니다. 그 주소를 QR 코드나 학급 게시판으로 알려 주고, 수업 코드는 칠판에 적습니다.
 
-`public/` 폴더가 화면으로, `api/` 폴더가 서버 함수로 올라갑니다. 따로 빌드할 것은 없습니다.
+맨 위 폴더의 `index.html`, `styles.css`, `app.js`, `scamper.js`가 화면으로, `api/` 폴더가 서버 함수로 올라갑니다. 따로 빌드할 것은 없습니다.
+
+화면 파일만 올릴 수 있는 곳(정적 호스팅)에서는 캠퍼가 답하지 못합니다. API 키를 학생 브라우저에 둘 수 없어서 `api/`가 도는 서버가 꼭 필요합니다.
 
 ### 2-나. 내 컴퓨터에서 띄우기
 
@@ -95,15 +97,15 @@ npm start
 | 바꾸고 싶은 것 | 파일 |
 |---|---|
 | 코치의 말투, 대화 흐름, 지킬 것 | `lib/prompt.js` |
-| 관점 카드의 뜻·질문 예·사례 (코치 지침에도 함께 들어갑니다) | `public/scamper.js` |
-| 화면의 글 | `public/index.html`, `public/app.js` |
-| 색과 글꼴 | `public/styles.css` 맨 위의 `:root` |
+| 관점 카드의 뜻·질문 예·사례 (코치 지침에도 함께 들어갑니다) | `scamper.js` |
+| 화면의 글 | `index.html`, `app.js` |
+| 색과 글꼴 | `styles.css` 맨 위의 `:root` |
 | 글자 수·대화 길이 한도 | `lib/guard.js`의 `LIMITS` |
 
 ## 폴더
 
 ```
-public/        학생이 보는 화면 (index.html, styles.css, app.js, scamper.js)
+index.html, styles.css, app.js, scamper.js   학생이 보는 화면
 lib/prompt.js  코치 지침
 lib/messages.js 작업실 기록을 코치에게 보낼 대화로 바꾸는 곳
 lib/coach.js   Claude API 호출

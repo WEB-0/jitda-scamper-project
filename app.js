@@ -1,4 +1,4 @@
-// 짓다 스캠퍼 작업실의 화면 동작.
+// 스캠퍼 랩의 화면 동작.
 // 기록은 이 브라우저에만 저장하고, 코치에게는 문제·아이디어·대화만 보낸다(이름은 보내지 않는다).
 
 import { LENSES, LENS_BY_KEY } from "./scamper.js";
@@ -887,6 +887,7 @@ async function boot() {
   if (window.JITDA_ASK) return;
   try {
     const response = await fetch("api/config");
+    if (!response.ok) throw new Error("no server");
     const config = await response.json();
     codeRequired = Boolean(config.codeRequired);
     $("field-code").hidden = !codeRequired;
@@ -894,7 +895,8 @@ async function boot() {
       startError("캠퍼가 아직 준비되지 않았어요. 선생님께 알려 주세요.");
     }
   } catch {
-    // 설정을 읽지 못해도 카드는 쓸 수 있다. 보낼 때 다시 알게 된다.
+    // 화면만 올라가 있고 코치 서버(api/)가 없는 곳이다.
+    startError("캠퍼와 연결되지 않았어요. 선생님께 알려 주세요.");
   }
 }
 

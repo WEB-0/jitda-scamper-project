@@ -112,6 +112,7 @@ const saved = load();
 let state = fresh();
 let busy = false; // 코치의 답을 기다리는 중
 let trouble = null; // 마지막 요청이 실패한 까닭
+let troubleText = null; // 코치 연결 쪽에서 직접 준 안내 문구가 있으면 그것을 보여 준다
 let openLens = null; // 펼쳐 둔 관점 카드
 let pickedLens = null; // 고쳐 쓰기에서 고른 관점
 let codeRequired = false;
@@ -184,6 +185,7 @@ async function askCoach() {
   if (busy) return;
   busy = true;
   trouble = null;
+  troubleText = null;
   renderStudio();
   try {
     const reply = await transport({
@@ -207,6 +209,7 @@ async function askCoach() {
     save();
   } catch (error) {
     trouble = error?.code || "coach_error";
+    troubleText = typeof error?.text === "string" ? error.text : null;
   }
   busy = false;
 
@@ -495,7 +498,7 @@ function renderLog() {
       el(
         "div",
         { class: "trouble", role: "alert" },
-        el("span", { text: TROUBLE[trouble] || "캠퍼의 답을 아직 받지 못했어요." }),
+        el("span", { text: troubleText || TROUBLE[trouble] || "캠퍼의 답을 아직 받지 못했어요." }),
         trouble !== "too_long" && trouble !== "daily_limit" &&
           el("button", { type: "button", class: "btn btn--line btn--small", text: "다시 보내기", onclick: askCoach }),
       ),
